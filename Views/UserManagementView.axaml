@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:UaiDasTpn3Pt2.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="UaiDasTpn3Pt2.Views.UserManagementView"
+             x:DataType="vm:UserManagementViewModel">
+
+  <Grid ColumnDefinitions="*,350" Margin="20">
+
+    <!-- Users List -->
+    <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="20" Margin="0,0,10,0">
+      <Grid RowDefinitions="Auto,*">
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Text="Gestión de Usuarios" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <!-- Users ListBox (replacing DataGrid) -->
+        <ListBox Grid.Row="1"
+                 ItemsSource="{Binding Users}"
+                 SelectedItem="{Binding SelectedUser}"
+                 Background="White"
+                 BorderBrush="LightGray"
+                 BorderThickness="1">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border Padding="10" BorderBrush="LightGray" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="60,150,80,120,70,100,*">
+                  <TextBlock Grid.Column="0" Text="{Binding Id}" FontWeight="Bold" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Username}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0"/>
+                  <!-- Simple approach: Two TextBlocks with conditional visibility -->
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="10,0">
+                    <TextBlock Text="BLOQUEADO"
+                               Foreground="#DC3545"
+                               FontWeight="SemiBold"
+                               IsVisible="{Binding IsBlocked}"/>
+                    <TextBlock Text="ACTIVO"
+                               Foreground="#28A745"
+                               FontWeight="SemiBold"
+                               IsVisible="{Binding !IsBlocked}"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Text="{Binding FailedLoginAttempts}" VerticalAlignment="Center" Margin="10,0"/>
+                  <TextBlock Grid.Column="4" Text="{Binding IsAdmin}" VerticalAlignment="Center" Margin="10,0"/>
+                  <TextBlock Grid.Column="5" Text="{Binding CreatedAt, StringFormat=dd/MM/yyyy}" VerticalAlignment="Center" Margin="10,0"/>
+                  <TextBlock Grid.Column="6" Text="{Binding LastLoginAt, StringFormat=dd/MM/yyyy HH:mm}" VerticalAlignment="Center" Margin="10,0"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+
+    <!-- User Management Panel -->
+    <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="20">
+      <StackPanel Spacing="20">
+
+        <!-- Create User Section -->
+        <Border Background="#F8F9FA" Padding="15" CornerRadius="6">
+          <StackPanel Spacing="15">
+            <TextBlock Text="Crear Nuevo Usuario" FontSize="16" FontWeight="Bold"/>
+
+            <!-- Username -->
+            <StackPanel>
+              <TextBlock Text="Usuario:" Margin="0,0,0,5"/>
+              <TextBox Text="{Binding NewUsername}" Watermark="Nombre de usuario"/>
+            </StackPanel>
+
+            <!-- Password -->
+            <StackPanel>
+              <TextBlock Text="Contraseña:" Margin="0,0,0,5"/>
+              <TextBox Text="{Binding NewPassword}"
+                       PasswordChar="*"
+                       Watermark="Contraseña (mín. 6 caracteres)"/>
+            </StackPanel>
+
+            <!-- Admin Checkbox -->
+            <CheckBox IsChecked="{Binding NewUserIsAdmin}"
+                      Content="Usuario Administrador"/>
+
+            <!-- Create Button -->
+            <Button Content="Crear Usuario"
+                    Command="{Binding CreateUserCommand}"
+                    Classes="accent"
+                    HorizontalAlignment="Stretch"/>
+          </StackPanel>
+        </Border>
+
+        <!-- User Actions Section -->
+        <Border Background="#FFF3E0" Padding="15" CornerRadius="6">
+          <StackPanel Spacing="15">
+            <TextBlock Text="Acciones de Usuario" FontSize="16" FontWeight="Bold"/>
+
+            <!-- Selected user info -->
+            <TextBlock Text="{Binding SelectedUser.Username, StringFormat='Usuario seleccionado: {0}'}"
+                       IsVisible="{Binding SelectedUser}"
+                       Foreground="Blue"/>
+
+            <!-- Unblock Button -->
+            <Button Content="Desbloquear Usuario"
+                    Command="{Binding UnblockUserCommand}"
+                    Classes="success"
+                    HorizontalAlignment="Stretch"/>
+
+            <!-- Instructions -->
+            <Border Background="#E3F2FD" Padding="10" CornerRadius="4">
+              <StackPanel>
+                <TextBlock Text="Instrucciones:" FontWeight="Bold" FontSize="12"/>
+                <TextBlock Text="• Seleccione un usuario de la lista" FontSize="11" Margin="0,5,0,0"/>
+                <TextBlock Text="• Use 'Desbloquear' para usuarios bloqueados" FontSize="11"/>
+                <TextBlock Text="• Solo administradores pueden gestionar usuarios" FontSize="11"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Refresh Button -->
+        <Button Content="Actualizar Lista"
+                Command="{Binding RefreshCommand}"
+                HorizontalAlignment="Stretch"/>
+
+        <!-- Message -->
+        <TextBlock Text="{Binding Message}"
+                   TextWrapping="Wrap"
+                   Foreground="Red"
+                   IsVisible="{Binding Message}"
+                   Margin="0,10,0,0"/>
+
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

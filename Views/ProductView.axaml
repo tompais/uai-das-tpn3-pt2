@@ -1,0 +1,243 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:UaiDasTpn3Pt2.ViewModels"
+             xmlns:conv="using:UaiDasTpn3Pt2.Converters"
+             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             x:Class="UaiDasTpn3Pt2.Views.ProductView"
+             x:DataType="vm:ProductViewModel">
+
+  <Border Classes="card" Margin="20">
+    <Grid ColumnDefinitions="*,350">
+
+      <!-- Products List -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*" Margin="0,0,20,0">
+
+        <!-- Header -->
+        <TextBlock Grid.Row="0" Classes="h1" Text="Gestión de Productos"/>
+
+        <!-- Search Bar -->
+        <Border Grid.Row="1" Background="#F8FAFC" CornerRadius="8" Padding="16" Margin="0,0,0,20">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBox Grid.Column="0"
+                     Text="{Binding SearchText}"
+                     Watermark="Buscar productos por nombre o descripción..."
+                     FontSize="14"/>
+            <Button Grid.Column="1"
+                    Content="Buscar"
+                    Classes="accent"
+                    Margin="12,0,0,0"
+                    Command="{Binding SearchCommand}"/>
+          </Grid>
+        </Border>
+
+        <!-- Products Card List -->
+        <ScrollViewer Grid.Row="2">
+          <ItemsControl ItemsSource="{Binding Products}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Background="White"
+                        CornerRadius="8"
+                        Padding="20"
+                        Margin="0,0,0,12"
+                        BorderBrush="#E5E7EB"
+                        BorderThickness="1"
+                        Cursor="Hand">
+                  <Border.Styles>
+                    <Style Selector="Border:pointerover">
+                      <Setter Property="Background" Value="#F8FAFC"/>
+                      <Setter Property="BorderBrush" Value="#6366F1"/>
+                    </Style>
+                  </Border.Styles>
+
+                  <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+
+                    <!-- Product Name and Stock Status -->
+                    <Grid Grid.Row="0" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding Name}"
+                                 FontSize="18"
+                                 FontWeight="SemiBold"
+                                 Foreground="#111827"/>
+                      <Border Grid.Column="1"
+                              CornerRadius="4"
+                              Padding="8,4">
+                        <Border.Background>
+                          <MultiBinding Converter="{x:Static conv:StockStatusConverter.Instance}">
+                            <Binding Path="IsOutOfStock"/>
+                            <Binding Path="IsLowStock"/>
+                          </MultiBinding>
+                        </Border.Background>
+                        <TextBlock Text="{Binding StockStatus}"
+                                   FontSize="12"
+                                   FontWeight="Medium">
+                          <TextBlock.Foreground>
+                            <MultiBinding Converter="{x:Static conv:StockTextColorConverter.Instance}">
+                              <Binding Path="IsOutOfStock"/>
+                              <Binding Path="IsLowStock"/>
+                            </MultiBinding>
+                          </TextBlock.Foreground>
+                        </TextBlock>
+                      </Border>
+                    </Grid>
+
+                    <!-- Description -->
+                    <TextBlock Grid.Row="1"
+                               Grid.ColumnSpan="2"
+                               Text="{Binding Description}"
+                               TextWrapping="Wrap"
+                               FontSize="14"
+                               Foreground="#6B7280"
+                               Margin="0,0,0,12"
+                               MaxLines="2"/>
+
+                    <!-- Price and Category -->
+                    <Grid Grid.Row="2" Grid.ColumnSpan="2" ColumnDefinitions="*,*" Margin="0,0,0,8">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <TextBlock Text="Precio: "
+                                   FontSize="14"
+                                   Foreground="#6B7280"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding PriceFormatted}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   Foreground="#10B981"
+                                   VerticalAlignment="Center"/>
+                      </StackPanel>
+
+                      <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="Categoría: "
+                                   FontSize="14"
+                                   Foreground="#6B7280"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding CategoryName}"
+                                   FontSize="14"
+                                   FontWeight="Medium"
+                                   Foreground="#374151"
+                                   VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Grid>
+
+                    <!-- Actions and Date -->
+                    <Grid Grid.Row="3" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding CreatedAt, StringFormat='Creado: {0:dd/MM/yyyy}'}"
+                                 FontSize="12"
+                                 Foreground="#9CA3AF"
+                                 VerticalAlignment="Center"/>
+
+                      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Editar"
+                                Classes="secondary"
+                                FontSize="12"
+                                Padding="12,6"
+                                Click="EditProduct_Click"
+                                Tag="{Binding}"/>
+                        <Button Content="Eliminar"
+                                Classes="danger"
+                                FontSize="12"
+                                Padding="12,6"
+                                Click="DeleteProduct_Click"
+                                Tag="{Binding}"/>
+                      </StackPanel>
+                    </Grid>
+
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+      </Grid>
+
+      <!-- Product Form Panel -->
+      <Border Grid.Column="1" Classes="card" Background="#F9FAFB">
+        <Grid RowDefinitions="Auto,*,Auto">
+
+          <!-- Form Header -->
+          <TextBlock Grid.Row="0"
+                     Classes="h2"
+                     Text="{Binding FormTitle}"
+                     Margin="0,0,0,20"/>
+
+          <!-- Form Fields -->
+          <ScrollViewer Grid.Row="1">
+            <StackPanel Spacing="16">
+
+              <!-- Product Name -->
+              <StackPanel>
+                <TextBlock Text="Nombre del Producto *" FontWeight="Medium" Margin="0,0,0,8"/>
+                <TextBox Text="{Binding ProductName}"
+                         Watermark="Ingrese el nombre del producto"/>
+              </StackPanel>
+
+              <!-- Description -->
+              <StackPanel>
+                <TextBlock Text="Descripción" FontWeight="Medium" Margin="0,0,0,8"/>
+                <TextBox Text="{Binding ProductDescription}"
+                         Height="80"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Watermark="Descripción detallada del producto"/>
+              </StackPanel>
+
+              <!-- Price -->
+              <StackPanel>
+                <TextBlock Text="Precio (ARS) *" FontWeight="Medium" Margin="0,0,0,8"/>
+                <Grid ColumnDefinitions="Auto,*">
+                  <TextBlock Grid.Column="0"
+                             Text="$"
+                             FontSize="16"
+                             FontWeight="SemiBold"
+                             Foreground="#10B981"
+                             VerticalAlignment="Center"
+                             Margin="0,0,8,0"/>
+                  <TextBox Grid.Column="1"
+                           Text="{Binding ProductPrice}"
+                           Watermark="0.00"/>
+                </Grid>
+              </StackPanel>
+
+              <!-- Stock -->
+              <StackPanel>
+                <TextBlock Text="Stock *" FontWeight="Medium" Margin="0,0,0,8"/>
+                <TextBox Text="{Binding ProductStock}"
+                         Watermark="Cantidad en inventario"/>
+              </StackPanel>
+
+              <!-- Category -->
+              <StackPanel>
+                <TextBlock Text="Categoría *" FontWeight="Medium" Margin="0,0,0,8"/>
+                <ComboBox ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}"
+                          DisplayMemberBinding="{Binding Name}"/>
+              </StackPanel>
+
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Form Actions -->
+          <Grid Grid.Row="2" ColumnDefinitions="*,*" Margin="0,20,0,0">
+            <Button Grid.Column="0"
+                    Content="{Binding SaveButtonText}"
+                    Classes="accent"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,0,6,0"
+                    Command="{Binding SaveProductCommand}"/>
+            <Button Grid.Column="1"
+                    Content="Cancelar"
+                    Classes="secondary"
+                    HorizontalAlignment="Stretch"
+                    Margin="6,0,0,0"
+                    Command="{Binding CancelEditCommand}"/>
+          </Grid>
+
+        </Grid>
+      </Border>
+
+    </Grid>
+  </Border>
+
+</UserControl>

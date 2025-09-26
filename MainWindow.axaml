@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:UaiDasTpn3Pt2.ViewModels"
+        xmlns:views="using:UaiDasTpn3Pt2.Views"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+        x:Class="UaiDasTpn3Pt2.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1200" Height="800"
+        MinWidth="800" MinHeight="600">
+
+  <!-- Removed Design.DataContext to fix blank window issue -->
+
+  <Grid RowDefinitions="Auto,Auto,*">
+    <!-- Menu Bar -->
+    <Menu Grid.Row="0" IsVisible="{Binding IsLoggedIn}">
+      <MenuItem Header="_Archivo">
+        <MenuItem Header="_Cerrar Sesión" Command="{Binding LogoutCommand}"/>
+        <Separator/>
+        <MenuItem Header="_Salir"/>
+      </MenuItem>
+
+      <MenuItem Header="_Productos">
+        <MenuItem Header="_Gestión de Productos" Command="{Binding NavigateToProductsCommand}"/>
+        <MenuItem Header="_Categorías" Command="{Binding NavigateToCategoriesCommand}"/>
+      </MenuItem>
+
+      <MenuItem Header="_Reportes">
+        <MenuItem Header="_Log de Actividades" Command="{Binding NavigateToActivityLogCommand}"/>
+      </MenuItem>
+
+      <MenuItem Header="_Administración" IsVisible="{Binding IsAdmin}">
+        <MenuItem Header="_Gestión de Usuarios" Command="{Binding NavigateToUserManagementCommand}"/>
+      </MenuItem>
+    </Menu>
+
+    <!-- Status Bar -->
+    <Border Grid.Row="1" Background="#F9FAFB" Padding="16,8" IsVisible="{Binding IsLoggedIn}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding CurrentUserName, StringFormat='Usuario: {0}'}"
+                   VerticalAlignment="Center" Foreground="#374151" FontWeight="Medium"/>
+        <Button Grid.Column="1" Content="Cerrar Sesión"
+                Command="{Binding LogoutCommand}" Classes="secondary"/>
+      </Grid>
+    </Border>
+
+    <!-- Main Content Area -->
+    <Border Grid.Row="2" Background="#F8FAFC">
+      <ContentControl Content="{Binding CurrentView}" Margin="20"/>
+    </Border>
+  </Grid>
+</Window>
